@@ -4,10 +4,11 @@ import cors from "cors"
 import { PrismaPg } from '@prisma/adapter-pg'
 import { PrismaClient }  from "./prisma/generated/prisma/index.js"
 import "dotenv/config"
+import { corsOptions } from "./cors.js"
 
 
 
-const PORT = 3000
+const PORT = process.env.PORT | 3000
 
 const app = express()
 
@@ -16,10 +17,14 @@ app.use(bodyParser.urlencoded({
     extended : true
 }))
 app.use(bodyParser.json())
-app.use(cors())
+app.use(cors(corsOptions))
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL })
 const prisma = new PrismaClient({ adapter })
+
+app.get("/health", function(req, resp) {
+    resp.json({status : "ok"})
+})
 
 // Endpoints
 app.post("/login", async function(req, resp) {
@@ -208,6 +213,6 @@ app.delete("/videojuegos/:id", async function (req, resp) {
 })
 
 
-app.listen(PORT, function() {
+app.listen(PORT, "0.0.0.0" ,function() {
     console.log(`Servidor funcionando en puerto ${PORT}`)
 })
